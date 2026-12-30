@@ -4,40 +4,6 @@
 
 Getting a model to answer is the easy part. I work on what happens next: when 200 people call at once, when someone tries to talk the agent into something it shouldn't do, and when a customer needs it working on their own data.
 
-Most recently, I built the safety, state and data layers behind a voice AI assistant for 20K+ enterprise users.
-
-[LinkedIn](https://www.linkedin.com/in/sinhasoubhik/) · [Email](mailto:work.soubhiksinha@gmail.com) · Dallas-Fort Worth, TX
-
-## One phone call, and where I spent my time
-
-```mermaid
-flowchart LR
-    A([Caller]) --> B[Speech to text]
-    B --> C[Agent LLM]
-    C -->|low risk| F[Text to speech]
-    C -->|high-risk action| D{Allow-list +<br/>second LLM}
-    D -->|approved| E[Run the tool]
-    D -->|anything else| X[Blocked]
-    E --> F
-    X --> F
-    F --> G([Reply])
-    C <--> S[(Redis · Postgres · Kafka<br/>call state)]
-    B -.-> P[PII redaction]
-    P -.-> R[(Stored recording)]
-
-    classDef mine fill:#1f6feb,stroke:#1f6feb,color:#ffffff
-    class D,X,S,P mine
-```
-
-<sub>Simplified. Blue is what I built.</sub>
-
-| The problem | What I did | What changed |
-|---|---|---|
-| Callers waited too long for a reply | Moved retrieval off the critical path and rebuilt how call state is stored | p95 latency **3.6s → 1.3s** at 200 concurrent calls (load test) |
-| A prompt injection could trigger a real action | An independent LLM checks every high-risk action, and the default answer is no | Every high-risk action is verified before it runs, at **~150 ms** added overhead across 10K+ calls a month |
-| Recordings held personal data | Presidio plus custom patterns, run right after transcription | **98% recall** on ~700 recordings |
-| Every customer migration was a risk | Runbooks, scripts and row-count checks | **50+ migrations**, zero data loss |
-
 ## Things I've built that you can read
 
 **[VidAudit](https://github.com/SoubhikSinha/VidAudit)** · Give it a YouTube ad, get a pass/fail compliance verdict with the exact violations.<br>
