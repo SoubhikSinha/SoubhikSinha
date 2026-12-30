@@ -4,7 +4,7 @@
 
 Getting a model to answer is the easy part. I work on what happens next: when 200 people call at once, when someone tries to talk the agent into something it shouldn't do, and when a customer needs it working on their own data.
 
-Most recently at Hexaware, I built the safety, state and data layers behind a voice AI assistant for 20K+ enterprise users.
+Most recently, I built the safety, state and data layers behind a voice AI assistant for 20K+ enterprise users.
 
 [LinkedIn](https://www.linkedin.com/in/sinhasoubhik/) · [Email](mailto:work.soubhiksinha@gmail.com) · Dallas-Fort Worth, TX
 
