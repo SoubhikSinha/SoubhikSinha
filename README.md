@@ -1,60 +1,73 @@
+# Hi, I'm Soubhik 👋
 
-<h1 align="center">Soubhik Sinha</h1> <h3 align="center">AI Engineer — Agentic Voice AI, RAG & Production GenAI Infrastructure</h3> <p align="center"> <a href="https://www.linkedin.com/in/sinhasoubhik/">LinkedIn</a> • <a href="mailto:work.soubhiksinha@gmail.com">Email</a> • <a href="https://github.com/SoubhikSinha">GitHub</a> </p> <p align="center"> I build the layer under the model call — the data, the guardrails, and the systems that fail quietly if you get them wrong. </p>
+**AI Engineer building production voice AI, RAG and agentic systems.**
 
-----------
+Getting a model to answer is the easy part. I work on what happens next: when 200 people call at once, when someone tries to talk the agent into something it shouldn't do, and when a customer needs it working on their own data.
 
-## About
+Most recently at Hexaware, I built the safety, state and data layers behind a voice AI assistant for 20K+ enterprise users.
 
-AI Engineer at Hexaware, working on the infrastructure and safety layer underneath a production agentic voice AI assistant — not the model calls themselves, but the retrieval, guardrails, and data systems that sit around them and have to hold up under real load.
+[LinkedIn](https://www.linkedin.com/in/sinhasoubhik/) · [Email](mailto:work.soubhiksinha@gmail.com) · Dallas-Fort Worth, TX
 
-I care about one specific intersection: agentic systems useful enough to ship, and infrastructure disciplined enough that useful never comes at the cost of safe. In practice, that's meant building dual-LLM guardrails that catch prompt-injection before it reaches a tool call, a real-time PII redaction pipeline that scrubs sensitive data out of every recorded call, and a database routing layer that keeps read-heavy traffic off the write path without anyone noticing.
+## One phone call, and where I spent my time
 
-Before voice AI, I was the sole database owner for a knowledge-ingestion platform used across a 100+ engineer org — which is where I learned that most "AI failures" are actually data-layer failures wearing a model's name.
+```mermaid
+flowchart LR
+    A([Caller]) --> B[Speech to text]
+    B --> C[Agent LLM]
+    C -->|low risk| F[Text to speech]
+    C -->|high-risk action| D{Allow-list +<br/>second LLM}
+    D -->|approved| E[Run the tool]
+    D -->|anything else| X[Blocked]
+    E --> F
+    X --> F
+    F --> G([Reply])
+    C <--> S[(Redis · Postgres · Kafka<br/>call state)]
+    B -.-> P[PII redaction]
+    P -.-> R[(Stored recording)]
 
-## Currently
+    classDef mine fill:#1f6feb,stroke:#1f6feb,color:#ffffff
+    class D,X,S,P mine
+```
 
-Building agentic voice AI infrastructure at production scale — real-time data/state layers, LLM guardrails, and PII-safe systems that hold up when the model call is the easy part.
+<sub>Simplified. Blue is what I built.</sub>
 
-## Featured Work
+| The problem | What I did | What changed |
+|---|---|---|
+| Callers waited too long for a reply | Moved retrieval off the critical path and rebuilt how call state is stored | p95 latency **3.6s → 1.3s** at 200 concurrent calls (load test) |
+| A prompt injection could trigger a real action | An independent LLM checks every high-risk action, and the default answer is no | ~**150 ms** overhead across 10K+ calls a month |
+| Recordings held personal data | Presidio plus custom patterns, run right after transcription | **98% recall** on ~700 recordings |
+| Every customer migration was a risk | Runbooks, scripts and row-count checks | **50+ migrations**, zero data loss |
 
-### [RAG-ElasticSearch-OpenLLM](https://github.com/SoubhikSinha/RAG-ElasticSearch-OpenLLM)
+## Things I've built that you can read
 
-Hybrid retrieval RAG system combining sparse (BM25, ELSER) and dense vector search via Reciprocal Rank Fusion, built to understand what actually happens inside a RAG pipeline — retrieval, grounding, citations. Runs four independently selectable retrieval modes over a live Elasticsearch index and cuts hallucinated answers by 40% against a non-RAG baseline.
+**[VidAudit](https://github.com/SoubhikSinha/VidAudit)** · Give it a YouTube ad, get a pass/fail compliance verdict with the exact violations.<br>
+Load-testing it on 30 real ads taught me the most: 5 came back `HTTP 200` with no transcript to audit. Now every response reports its own status and per-stage timings, which also showed that about 85% of the wait was one Azure service.<br>
+`LangGraph` `Azure OpenAI` `Azure AI Search` `Video Indexer` `OpenTelemetry`
 
-### [Multi-Source GTM Intelligence Engine](https://github.com/SoubhikSinha/Multi-Source-GTM-Search-Engine)
+**[Multi-Source GTM Engine](https://github.com/SoubhikSinha/Multi-Source-GTM-Search-Engine)** · Five agents research a company, score their own confidence, and search again when the evidence is weak.<br>
+Cuts research from 15 minutes to 2 per company. In a 200-company batch, the first result streams back in about 12 seconds instead of after 20 minutes.<br>
+`asyncio` `FastAPI` `SSE` `OpenAI`
 
-Fully async, multi-agent research system (Strategy → Execution → Evaluator → Refiner → Synthesis) that autonomously investigates companies across news, web, and company sites, sustaining 80+ concurrent searches with a confidence-scoring loop that auto-refines weak results.
+**[Hybrid RAG on Elasticsearch](https://github.com/SoubhikSinha/RAG-ElasticSearch-OpenLLM)** · Compare BM25, ELSER, dense and hybrid retrieval side by side on the same question.<br>
+40% fewer hallucinated answers than the same setup without retrieval, and it says "I don't know" when the evidence isn't there.<br>
+`Elasticsearch` `ELSER` `RRF` `Ollama` `Streamlit`
 
-### [LLM From Scratch (GPT, PyTorch)](https://github.com/SoubhikSinha/LLM-from-scratch-using-Python)
+**Going down to the metal:** a [GPT written from scratch in PyTorch](https://github.com/SoubhikSinha/LLM-from-scratch-using-Python), trained on a single 4 GB GTX 1050, and a [DenseNet + ViT hybrid](https://github.com/SoubhikSinha/Chest-Disease-Detection-Using-Custom-DenseNet-ViT-Architecture) that reads chest X-rays and CT scans ([demo](https://huggingface.co/spaces/AlooBonda/ChestDiseaseDetection)).
 
-Wanted to know what's actually happening inside a language model before trusting one in production. Built a transformer-based GPT from scratch — from a bi-gram baseline up through the full architecture in _Attention Is All You Need_ — trained on OpenWebText and shipped as both a CLI chatbot and a Gradio app.
+## What I've learned shipping this stuff
 
-### [Chest Disease Detection — DenseNet-ViT Hybrid](https://github.com/SoubhikSinha/Chest-Disease-Detection-Using-Custom-DenseNet-ViT-Architecture)
+- **Fail closed.** If the safety check can't say yes, the action doesn't run.
+- **`200 OK` is not success.** Measure the answer, not the status code.
+- **Find the slow step before fixing anything.** It is often not the model.
+- **Ask what the customer is trying to do.** One "it's still processing" request turned out to need a cheaper retrieval path, so I demoed that instead.
 
-Multi-task DenseNet-ViT hybrid trained from scratch, with three heads classifying pneumonia, tuberculosis, and lung cancer from chest X-ray/CT images. Deployed live on Hugging Face Spaces.
+## Tools I reach for
 
-## Tech Stack
-
-<p align="center">
-	<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>														
-	<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langgraph&logoColor=white"/> 
-<br> 
-<img src="https://img.shields.io/badge/LiveKit-1FD5F9?style=for-the-badge&logo=livekit&logoColor=black"/>
-<img src="https://img.shields.io/badge/Deepgram-CE2029?style=for-the-badge&logo=deepgram&logoColor=white"/>
-<img src="https://img.shields.io/badge/Presidio-0078D4?style=for-the-badge&logoColor=white"/>
-<br> 
-	<img src="https://img.shields.io/badge/Elasticsearch-005571?style=for-the-badge&logo=elasticsearch&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white"/> <br> 
-	<img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"/> <br> 
-	<img src="https://img.shields.io/badge/Microsoft%20Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white"/> 
-	<img src="https://img.shields.io/badge/HuggingFace-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black"/> 
-</p>
+**Agents and voice:** LangGraph, LangChain, LiveKit, Deepgram, MCP<br>
+**Retrieval and data:** Azure AI Search, Elasticsearch, PostgreSQL, Redis, Kafka<br>
+**Shipping:** Python, FastAPI, Docker, Kubernetes (AKS), GitHub Actions, OpenTelemetry, LangSmith<br>
+**Models:** PyTorch, Hugging Face, Azure OpenAI, Ollama
 
 ---
-<p align="left"><i>Open to conversations about that harder-scale problem—where useful and safe are genuinely in tension, not resolved by default. </i></p>
+
+Open to **AI Engineer** and **Forward Deployed Engineer** roles. If you have an AI demo that has to survive real users, [let's talk](mailto:work.soubhiksinha@gmail.com).
