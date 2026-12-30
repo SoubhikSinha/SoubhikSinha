@@ -34,7 +34,7 @@ flowchart LR
 | The problem | What I did | What changed |
 |---|---|---|
 | Callers waited too long for a reply | Moved retrieval off the critical path and rebuilt how call state is stored | p95 latency **3.6s → 1.3s** at 200 concurrent calls (load test) |
-| A prompt injection could trigger a real action | An independent LLM checks every high-risk action, and the default answer is no | ~**150 ms** overhead across 10K+ calls a month |
+| A prompt injection could trigger a real action | An independent LLM checks every high-risk action, and the default answer is no | Every high-risk action is verified before it runs, at **~150 ms** added overhead across 10K+ calls a month |
 | Recordings held personal data | Presidio plus custom patterns, run right after transcription | **98% recall** on ~700 recordings |
 | Every customer migration was a risk | Runbooks, scripts and row-count checks | **50+ migrations**, zero data loss |
 
